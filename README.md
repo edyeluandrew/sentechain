@@ -1,0 +1,148 @@
+# SenteChain Backend
+
+SenteChain is a blockchain-enabled savings and credit cooperative (SACCO) platform built with Go, Gin, and PostgreSQL.
+
+## Tech Stack
+
+- **Language**: Go 1.18+
+- **Framework**: Gin Web Framework
+- **Database**: PostgreSQL (Neon)
+- **Driver**: pgx/v5 with connection pooling
+- **Authentication**: JWT + Multi-provider (Phone OTP, Google, SEP10)
+
+## Project Structure
+
+```
+.
+├── cmd/api/           # Application entry point
+├── internal/          # Core application packages
+│   ├── auth/          # Authentication models & logic
+│   ├── blockchain/    # Blockchain integration
+│   ├── config/        # Configuration management
+│   ├── database/      # Database connection & queries
+│   ├── loans/         # Loan management
+│   ├── memberships/   # Membership management
+│   ├── sacco/         # SACCO organizations
+│   ├── server/        # HTTP server setup
+│   ├── transactions/  # Transaction handling
+│   ├── users/         # User management
+│   └── middleware/    # HTTP middleware
+└── pkg/               # Shared utilities
+    ├── response/      # JSON response helpers
+    └── utils/         # Utility functions
+```
+
+## Setup
+
+### Prerequisites
+
+- Go 1.18 or later
+- PostgreSQL 12+ (or Neon account)
+- Make
+
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <repo-url>
+   cd sentechain-backend
+   ```
+
+2. Install dependencies:
+   ```bash
+   make install
+   ```
+
+3. Create `.env` from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+
+4. Update `.env` with your database credentials:
+   ```
+   DATABASE_URL=postgres://user:password@host:5432/sentechain
+   ```
+
+## Running
+
+### Development
+
+```bash
+make dev
+```
+
+This runs the server with hot reload. The API will be available at `http://localhost:8080`.
+
+### Build
+
+```bash
+go build -o bin/sentechain-backend ./cmd/api
+```
+
+### Run Built Binary
+
+```bash
+./bin/sentechain-backend
+```
+
+## Health Checks
+
+### Liveness Probe
+
+```bash
+curl http://localhost:8080/health
+```
+
+Expected response:
+```json
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "service": "sentechain-backend"
+  }
+}
+```
+
+### Readiness Probe
+
+```bash
+curl http://localhost:8080/ready
+```
+
+Expected response (when database is connected):
+```json
+{
+  "success": true,
+  "data": {
+    "status": "ready",
+    "database": "connected"
+  }
+}
+```
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `APP_ENV` | No | development | Application environment |
+| `PORT` | No | 8080 | Server port |
+| `DATABASE_URL` | Yes | - | PostgreSQL connection string |
+| `MIGRATIONS_DATABASE_URL` | No | - | Migration-specific connection string |
+| `JWT_SECRET` | No | change-me | JWT signing secret |
+
+## Development Workflow
+
+1. Make changes to code
+2. Run `make dev` to start the server
+3. The server will auto-reload on file changes
+4. Test endpoints with curl or Postman
+
+## Contributing
+
+Follow these guidelines:
+- Use proper error handling
+- Write idiomatic Go code
+- Keep functions focused and small
+- Add comments for public functions
+- Ensure code compiles with `go build ./...`
